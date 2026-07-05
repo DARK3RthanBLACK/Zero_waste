@@ -12,7 +12,7 @@ const postRestaurantInfo=async(req,res)=>{
       expiresAt: expiresAt
     })
 
-    await ListItem.save();
+    await ListItem.save()
 
     res.status(201).json({
       message:"Listing new item created",
