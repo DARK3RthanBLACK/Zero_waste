@@ -52,11 +52,21 @@ const claimListing=async(req,res)=>{
         error: "Sorry, this item has already been claimed or does not exist." 
       });
     }
+    const io = req.app.get('io');
+    
+    // 2. Emit an event named 'listingClaimed' to EVERYONE connected
+    io.emit('listingClaimed', {
+      message: "An item was just claimed!",
+      listingId: updated._id,
+      newQuantity: updated.quantity
+    });
+
     return res.status(200).json({
       message: "Item claimed successfully!",
       data: updated
     })
   }
+  
   catch (error) {
     console.error("Error claiming listing:", error);
     res.status(500).json({ error: "Failed to claim listing." });
