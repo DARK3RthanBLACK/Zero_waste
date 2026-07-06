@@ -3,7 +3,11 @@ const { postRestaurantInfo, getAvailableListings, claimListing } = require('../c
 
 const { protectRoute } = require('../middleware/authMiddleware');
 
+const { listingRules, validate } = require('../middleware/listingValidator');
+
 const restaurantRouter = express.Router();
+
+restaurantRouter.post("/listings", protectRoute, listingRules, validate, postRestaurantInfo);
 
 restaurantRouter.post("/listings",protectRoute, postRestaurantInfo);
 restaurantRouter.get("/listings", getAvailableListings);

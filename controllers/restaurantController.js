@@ -1,29 +1,39 @@
 const Listing = require('../models/listings');
 
-const postRestaurantInfo=async(req,res)=>{
+const postRestaurantInfo = async (req, res) => {
+  try {
+   
+    const { restaurantId, foodItem, quantity, expiresAt, originalPrice, discountPrice } = req.body;
 
-  try{
-    const{restaurantId,foodItem,quantity,expiresAt}=req.body;
-
-    const ListItem=new Listing({
+   
+    const ListItem = new Listing({
       restaurantId: restaurantId,
       foodItem: foodItem,
       quantity: quantity,
+      originalPrice: originalPrice,
+      discountPrice: discountPrice,
       expiresAt: expiresAt
-    })
+    });
 
-    await ListItem.save()
+    await ListItem.save();
+
+    
+    const io = req.app.get('io');
+    if (io) {
+        io.emit('newListingAdded', {
+            message: "A new discounted meal is available!",
+            data: ListItem
+        });
+    }
 
     res.status(201).json({
-      message:"Listing new item created",
-      data:ListItem
-    })
-  }
-  catch(error){
+      message: "New discounted listing created successfully",
+      data: ListItem
+    });
+  } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Failed to create listing" });
   }
-
 }
 
 const getAvailableListings=async (req,res)=>{

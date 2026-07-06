@@ -16,6 +16,15 @@ const listingSchema =new mongoose.Schema({
     required:true,
     min:0
   },
+  originalPrice: { 
+    type: Number,
+     required: true, 
+     min: 0 
+    },
+  discountPrice: { type: Number
+    , required: true
+    , min: 0 
+  },
   expiresAt:{
     type:Date,
     required:true,
