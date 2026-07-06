@@ -6,6 +6,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 
 const restaurantRouter = require('./routes/restaurantRoutes');
+const authRouter = require('./routes/authRoutes');
 
 const app = express();
 app.use(cors());
@@ -36,6 +37,8 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/restaurant', restaurantRouter);
+
+app.use('/auth', authRouter);
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
