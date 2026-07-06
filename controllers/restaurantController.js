@@ -1,55 +1,73 @@
 const Listing = require('../models/listings');
 
+// 1. CREATE LISTING WITH LOCATION
 const postRestaurantInfo = async (req, res) => {
   try {
-   
-    const { restaurantId, foodItem, quantity, expiresAt, originalPrice, discountPrice } = req.body;
+    const { restaurantId, foodItem, quantity, expiresAt, originalPrice, discountPrice, longitude, latitude } = req.body;
 
-   
     const ListItem = new Listing({
-      restaurantId: restaurantId,
-      foodItem: foodItem,
-      quantity: quantity,
-      originalPrice: originalPrice,
-      discountPrice: discountPrice,
-      expiresAt: expiresAt
+      restaurantId,
+      foodItem,
+      quantity,
+      originalPrice,
+      discountPrice,
+      expiresAt,
+      // Format as GeoJSON Point
+      location: {
+        type: "Point",
+        coordinates: [parseFloat(longitude), parseFloat(latitude)]
+      }
     });
 
     await ListItem.save();
 
-    
     const io = req.app.get('io');
     if (io) {
-        io.emit('newListingAdded', {
-            message: "A new discounted meal is available!",
-            data: ListItem
-        });
+        io.emit('newListingAdded', { message: "New food nearby!", data: ListItem });
     }
 
-    res.status(201).json({
-      message: "New discounted listing created successfully",
-      data: ListItem
-    });
+    res.status(201).json({ message: "Listing created successfully", data: ListItem });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Failed to create listing" });
   }
-}
+};
 
-const getAvailableListings=async (req,res)=>{
-  try{
-    const availableFood=await Listing.find({quantity:{$gt:0}}).sort({expiresAt:1});
+// 2. FETCH LISTINGS WITH RADIUS FILTER
+const getAvailableListings = async (req, res) => {
+  try {
+    const { lng, lat, radius } = req.query;
+    let query = { quantity: { $gt: 0 } };
+
+    // If the client passes coordinates, apply the location filter
+    if (lng && lat) {
+      // Default radius to 5km if not specified
+      const maxDistanceInMeters = radius ? parseFloat(radius) * 1000 : 5000; 
+
+      query.location = {
+        $near: {
+          $geometry: {
+            type: "Point",
+            coordinates: [parseFloat(lng), parseFloat(lat)]
+          },
+          $maxDistance: maxDistanceInMeters // Distance in meters
+        }
+      };
+    }
+
+    // $near automatically sorts items from closest to furthest!
+    const availableFood = await Listing.find(query);
+    
     res.status(200).json({
-      message: "Available listings fetched successfully",
+      message: "Listings fetched successfully",
       count: availableFood.length,
       data: availableFood
-    })
-  }
-  catch (error) {
+    });
+  } catch (error) {
     console.error("Error fetching listings:", error);
     res.status(500).json({ error: "Failed to fetch listings" });
-}
-}
+  }
+};
 
 const claimListing=async(req,res)=>{
   try

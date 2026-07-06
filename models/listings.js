@@ -29,10 +29,25 @@ const listingSchema =new mongoose.Schema({
     type:Date,
     required:true,
     expires:0
-  }},
+  },
+  location: {
+    type: {
+      type: String,
+      enum: ['Point'], // Must be 'Point'
+      required: true
+    },
+    coordinates: {
+      type: [Number], // [longitude, latitude]
+      required: true
+    }
+  }
+},
   {
     timestamps:true
 
 })
+
+listingSchema.index({ location: "2dsphere" });
+
 
 module.exports=mongoose.model('Listing',listingSchema);

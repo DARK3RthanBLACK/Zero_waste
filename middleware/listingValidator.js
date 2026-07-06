@@ -1,27 +1,25 @@
 const { body } = require('express-validator');
-// 1. Import the generic error catcher you already built!
 const { validate } = require('./validator'); 
 
 const listingRules = [
-  body('foodItem')
-    .notEmpty().withMessage('Food item name is required.'),
-  
-  body('quantity')
-    .isInt({ min: 1 }).withMessage('Quantity must be at least 1.'),
-  
-  body('originalPrice')
-    .isFloat({ min: 0 }).withMessage('Original price must be a positive number.'),
-  
-  body('discountPrice')
-    .isFloat({ min: 0 }).withMessage('Discount price must be a positive number.')
+  body('foodItem').notEmpty().withMessage('Food item name is required.'),
+  body('quantity').isInt({ min: 1 }).withMessage('Quantity must be at least 1.'),
+  body('originalPrice').isFloat({ min: 0 }).withMessage('Original price must be positive.'),
+  body('discountPrice').isFloat({ min: 0 }).withMessage('Discount price must be positive.')
     .custom((value, { req }) => {
-      // parseFloat ensures we are comparing numbers, not strings
       if (parseFloat(value) >= parseFloat(req.body.originalPrice)) {
-        throw new Error('Discount price must be mathematically lower than the original price.');
+        throw new Error('Discount price must be lower than original price.');
       }
       return true;
-    })
+    }),
+    
+  // 🧭 Validate Latitude and Longitude
+  body('longitude')
+    .isFloat({ min: -180, max: 180 })
+    .withMessage('Longitude must be between -180 and 180.'),
+  body('latitude')
+    .isFloat({ min: -90, max: 90 })
+    .withMessage('Latitude must be between -90 and 90.')
 ];
 
-// Export BOTH the rules and the error catcher so the router can use them easily
 module.exports = { listingRules, validate };
